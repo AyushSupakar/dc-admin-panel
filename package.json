@@ -1,0 +1,16 @@
+{
+  "name": "dc-admin-secure-proxy",
+  "version": "1.0.0",
+  "description": "Secure proxy for Hygraph admin panel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "echo 'No start script needed, Vercel handles this.'"
+  },
+  "dependencies": {
+    "node-fetch": "^3.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

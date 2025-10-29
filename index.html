@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DC Bookings Admin</title>
+
+    <!-- 1. Include Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Include Inter font for a clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- 
+      3. PWA (Progressive Web App) & Mobile-Friendly Tags 
+      These tags allow users to "Add to Home Screen" on mobile devices.
+    -->
+
+    <!-- iOS (Safari) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DC Admin">
+
+    <!-- Android (Chrome) & General -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#4f46e5"> <!-- Indigo 600 -->
+    <meta name="description" content="Admin panel for DC Bookings">
+
+    <!-- 
+      Inline SVG Icon (Favicon & PWA Icon)
+      A simple calendar-check icon.
+    -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3Cpath d='m9 16 2 2 4-4'%3E%3C/path%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3Cpath d='m9 16 2 2 4-4'%3E%3C/path%3E%3C/svg%3E">
+
+    <!-- 
+      Inline Web App Manifest (for Android "Add to Home Screen")
+    -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkRDIEJvb2tpbmdzIEFkbWluIiwKICAic2hvcnRfbmFtZSI6ICJEQyBBZG1pbiIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjZjFmNWY5IiwKICAidGhlbWVfY29sb3IiOiAiIzRmNDZlNSIBCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCsvJTNDc3ZnJTIweG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyUyMHdpZHRoPScxOTInJTIwaGVpZ2h0PScxOTInJTIwdmlld0JveD0nMCAwIDI0IDI0JyUyMGZpbGw9J25vbmUnJTIwc3Ryb2tlPSclMjM0ZjQ2ZTUnJTIwc3Ryb2tlLXdpZHRoPScyJyUyMHN0cm9rZS1saW5lY2FwPSdyb3VuZCclMjBzdHJva2UtbGluZWpvaW49J3JvdW5kJyUyNTNFMjAlMjUzQ3JlY3QlMjB4PScyMyclMjB5PSc0JyUyMHdpZHRoPScxOCclMjBoZWlnaHQ9JzE4JyUyMHJ4PScyJyUyMHJ5PScyJyUyNTNFMjAlMjUzQy9yZWN0JTI1M0UyMCUyNTNDbGluZSUyMHgxPScxNiclMjB5MT0nMiclMjB4Mj0nMTYnJTIweTI9JzYlMjUlM0UyMCUyNTNDL2xpbmUlMjUyNTNFMjAlMjUzQ2xpbmUlMjB4MT0nOCclMjB5MT0nMiclMjB4Mj0nOCclMjB5Mj0nNiclMjUyNTNFMjAlMjUzQy9saW5lJTI1M0UyMCUyNTNDbGluZSUyMHgxPScyMyclMjB5MT0nMTAnJTIweDI9JzIxJyUyMHkyPScxMCclMjUzRTIwJTI1M0MvbGluZSUyNTNFMjAlMjUzQ3BhdGglMjBkPSdtJTIwOSUyMDE2JTIwbDIlMjAyJTIwbDQlMjAtNCclMjUzRTIwJTI1M0MvcGF0aCUyNTNFMjAlMjUzQy9zdmclMjUzRSIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICAgIH0sCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sKy8lM0NzdmclMjB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnJTIwd2lkdGg9JzUxMiclMjBoZWlnaHQ9JzUxMiclMjB2aWV3Qm94PScwJTIwMCAyNCAyNCclMjBmaWxsPSdub25lJyUyMHN0cm9rZT0nJTIzNGY0NmU1JyUyMHN0cm9rZS13aWR0aD0nMiclMjBzdHJva2UtbGluZWNhcD0ncm91bmQnJTIwc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCclMjUzRTIwJTI1M0NyZWN0JTIweD0nMjMnJTIweT0nNCclMjB3aWR0aD0nMTgnJTIgaGVpZ2h0PScxOCclMjByeD0nMiclMjByeT0nMiclMjUzRTIwJTI1M0MvcmVjdCUyNTNFMjAlMjUzQ2xpbmUlMjB4MT0nMTYnJTIweTE9JzInJTIweDI9JzE2JyUyMHkyPScyNiclMjUyNTNFMjAlMjUzQ2xpbmUlMjB4MT0nOCclMjB5MT0nMiclMjB4Mj0nOCclMjB5Mj0nNiclMjUyNTNFMjAlMjUzQy9saW5lJTI1M0UyMCUyNTNDbGluZSUyMHgxPScyMyclMjB5MT0nMTAnJTIweDI9JzIxJyUyMHkyPScxMCclMjUzRTIwJTI1M0MvbGluZSUyNTNFMjAlMjUzQ3BhdGglMjBkPSdtJTIwOSUyMDE2JTIwbDIlMjAyJTIwbDQlMjAtNCclMjUzRTIwJTI1M0MvcGF0aCUyNTNFMjAlMjUzQy9zdmclMjUzRSIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICAgIH0KICBdCn0=">
+    
+    <style>
+        /* Use Inter as the default font */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Improved spinner animation */
+        .spinner {
+            border-color: #e0e7ff; /* indigo-100 */
+            border-top-color: #4f46e5; /* indigo-600 */
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Staggered card load animation.
+         Cards start invisible and slightly down.
+        */
+        .booking-card {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease-out;
+        }
+        
+        /* The state cards animate *to* */
+        .booking-card-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal Animation Classes
+         Uses opacity and scale for a smooth pop-in effect.
+        */
+        #booking-modal {
+            transition: opacity 300ms ease-in-out, visibility 300ms;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #booking-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        #modal-backdrop {
+            /* Gets opacity from parent state */
+            transition: opacity 300ms ease-in-out;
+            opacity: 0; 
+        }
+        #booking-modal.is-open #modal-backdrop {
+            opacity: 1;
+        }
+
+        #booking-modal-panel {
+            transition: all 300ms cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy feel */
+            opacity: 0;
+            transform: scale(0.90);
+        }
+        #booking-modal.is-open #booking-modal-panel {
+            opacity: 1;
+            transform: scale(1.0);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-600 to-blue-500 text-white shadow-lg sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <!-- Icon -->
+                    <svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <h1 class="text-3xl font-bold">
+                        DC Admin
+                    </h1>
+                </div>
+                <!-- Refresh Button -->
+                <button id="refresh-btn" class="p-2 rounded-full hover:bg-white/20 active:bg-white/30 transition-all duration-200" title="Refresh Bookings">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>                      
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-8">
+        
+        <!-- Loading Indicator -->
+        <div id="loading-indicator" class="flex flex-col justify-center items-center py-24">
+            <div class="spinner h-16 w-16 rounded-full border-4"></div>
+            <p class="mt-6 text-gray-700 text-xl font-medium">Loading Bookings...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-message" class="hidden max-w-4xl mx-auto bg-red-100 border-l-4 border-red-500 text-red-700 p-6 rounded-lg shadow-md" role="alert">
+            <strong class="font-bold text-lg">Error:</strong>
+            <span class="block sm:inline text-base" id="error-text"></span>
+        </div>
+
+        <!-- Bookings List: Redesigned for mobile-first vertical cards -->
+        <div id="bookings-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-4 md:p-8">
+            <!-- Booking cards will be injected here by JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Booking Details Modal -->
+    <div id="booking-modal" class="fixed inset-0 z-40 overflow-y-auto">
+        <!-- Backdrop -->
+        <div id="modal-backdrop" class="fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm"></div>
+
+        <!-- Modal Content Wrapper (for centering) -->
+        <div class="relative flex items-center justify-center min-h-screen p-4">
+            
+            <!-- Modal Panel -->
+            <div id="booking-modal-panel" class="relative bg-white rounded-2xl shadow-2xl p-6 md:p-8 w-11/12 max-w-3xl mx-auto z-50">
+                
+                <!-- Modal Header -->
+                <div class="flex justify-between items-start pb-4 border-b border-gray-200">
+                    <h2 class="text-3xl font-bold text-gray-900" id="modal-service-name">Service Details</h2>
+                    <button id="modal-close-btn" class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <!-- Customer Details -->
+                    <div class="space-y-5">
+                        <h3 class="text-xl font-semibold text-indigo-700 border-b-2 border-indigo-100 pb-2">Customer Info</h3>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Name</label>
+                            <p class="text-lg font-semibold text-gray-900" id="modal-name">_</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Email</label>
+                            <p class="text-lg text-gray-900 break-words" id="modal-email">_</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Phone</label>
+                            <p class="text-lg text-gray-900" id="modal-phone">_</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Address</label>
+                            <p class="text-lg text-gray-900" id="modal-address">_</p>
+                        </div>
+                    </div>
+
+                    <!-- Booking Details -->
+                    <div class="space-y-5">
+                        <h3 class="text-xl font-semibold text-indigo-700 border-b-2 border-indigo-100 pb-2">Booking Info</h3>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Service</label>
+                            <p class="text-lg font-semibold text-gray-900" id="modal-service">_</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Date & Time</label>
+                            <p class="text-lg text-gray-900" id="modal-datetime">_</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Current Status</label>
+                            <div class="text-lg text-gray-900" id="modal-status">_</div>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">Details / Notes</label>
+                            <p class="text-base text-gray-800 bg-slate-50 p-4 rounded-lg border border-slate-200" id="modal-details">_</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="mt-8 pt-6 border-t border-gray-200 flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4">
+                    <button id="modal-close-btn-footer" class="w-full sm:w-auto bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg transition-all duration-200 transform active:scale-95">
+                        Close
+                    </button>
+                    
+                    <!-- Mark as Completed Button -->
+                    <button id="modal-complete-btn" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-200 transform active:scale-95 shadow-md hover:shadow-lg disabled:bg-gray-400 disabled:shadow-none disabled:cursor-not-allowed">
+                        Mark as Completed
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JavaScript -->
+    <script>
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        // 1. CONFIGURATION
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+
+        // SECRET KEYS REMOVED!
+        // const HYGRAPH_API_URL = "..." 
+        // const HYGRAPH_TOKEN = "..."
+
+        // NEW: This is the URL of our secure serverless function.
+        // We use a relative path because this HTML file will be
+        // served from the same Vercel project.
+        const SECURE_API_ENDPOINT = '/api/graphql';
+
+
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        // 2. GRAPHQL QUERIES (UNCHANGED)
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        
+        const GET_BOOKINGS_QUERY = `query GetAllBookings {
+              bookings(orderBy: updatedAt_DESC) {
+                service {
+                  name
+                  images {
+                    url
+                    id
+                  }
+                }
+                time
+                date
+                bookingProgress
+                id
+                details
+                address
+                name
+                phonenumber
+                useremail
+                updatedAt
+              }
+            }`;
+
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        // 3. GLOBAL VARIABLES & DOM REFERENCES (UNCHANGED)
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        
+        let allBookings = []; // To store the fetched data
+        
+        // DOM element references
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const bookingsList = document.getElementById('bookings-list');
+        const modal = document.getElementById('booking-modal');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const modalPanel = document.getElementById('modal-panel'); // Panel for animation
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const modalCloseBtnFooter = document.getElementById('modal-close-btn-footer');
+        const modalCompleteBtn = document.getElementById('modal-complete-btn'); 
+        const refreshBtn = document.getElementById('refresh-btn');
+
+        // Modal fields
+        const modalServiceName = document.getElementById('modal-service-name');
+        const modalName = document.getElementById('modal-name');
+        const modalEmail = document.getElementById('modal-email');
+        const modalPhone = document.getElementById('modal-phone');
+        const modalAddress = document.getElementById('modal-address');
+        const modalService = document.getElementById('modal-service');
+        const modalDatetime = document.getElementById('modal-datetime');
+        const modalStatus = document.getElementById('modal-status');
+        const modalDetails = document.getElementById('modal-details');
+
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        // 4. LOCAL STORAGE FUNCTIONS (UNCHANGED)
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+
+        function getCompletedBookingIds() {
+            const data = localStorage.getItem('completedBookings');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function markBookingAsCompletedInLocalStorage(id) {
+            let completedIds = getCompletedBookingIds();
+            if (!completedIds.includes(id)) {
+                completedIds.push(id);
+                localStorage.setItem('completedBookings', JSON.stringify(completedIds));
+            }
+        }
+        
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        // 5. CORE FUNCTIONS
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+
+        /**
+         * Generic function to make GraphQL requests (READ ONLY)
+         * (UPDATED to use the secure Vercel proxy)
+         */
+        async function fetchGraphQL(query, variables = {}) {
+            // Point to our secure API endpoint
+            const url = SECURE_API_ENDPOINT; 
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        // 'Authorization': ... <-- REMOVED! Server handles this.
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        variables: variables
+                    })
+                });
+
+                const json = await response.json();
+
+                // Check for errors returned *from our proxy* or *from Hygraph*
+                if (json.errors) {
+                    console.error("GraphQL Errors:", json.errors);
+                    throw new Error(json.errors[0].message);
+                }
+                
+                // Check for a non-GraphQL error from our proxy
+                if (json.error) {
+                    console.error("API Error:", json.error);
+                    throw new Error(json.error);
+                }
+
+                return json.data;
+            } catch (err) {
+                console.error("GraphQL Request Failed:", err);
+                showError(err.message); 
+                throw err;
+            }
+        }
+
+        /**
+         * Fetches all bookings, checks local status, and renders them
+         * (UNCHANGED from previous UI update)
+         */
+        async function fetchAndRenderBookings() {
+            try {
+                showLoading();
+                // Animate refresh button
+                const refreshIcon = refreshBtn.querySelector('svg');
+                refreshIcon.classList.add('animate-spin');
+                refreshBtn.disabled = true;
+
+                const data = await fetchGraphQL(GET_BOOKINGS_QUERY);
+                
+                // Handle case where 'data' might be missing (if proxy failed)
+                if (!data || !data.bookings) {
+                    if (!errorMessage.classList.contains('hidden')) {
+                         // showError() was already called by fetchGraphQL
+                    } else {
+                        showError("Failed to load data. The response was empty.");
+                    }
+                    hideLoading();
+                    return; // Stop execution
+                }
+
+                allBookings = data.bookings;
+                
+                const completedIds = getCompletedBookingIds();
+
+                allBookings.forEach(booking => {
+                    const isLocallyCompleted = completedIds.includes(booking.id);
+                    let status = booking.bookingProgress ? booking.bookingProgress.toLowerCase() : 'booked';
+                    
+                    if (isLocallyCompleted) {
+                        status = 'completed'; 
+                    }
+                    
+                    booking.bookingProgress = status;
+                });
+
+                renderBookings(allBookings);
+                hideLoading();
+            } catch (err) {
+                // Error is already shown by fetchGraphQL
+                hideLoading();
+            } finally {
+                // Stop animation and re-enable button
+                const refreshIcon = refreshBtn.querySelector('svg');
+                refreshIcon.classList.remove('animate-spin');
+                refreshBtn.disabled = false;
+            }
+        }
+
+        /**
+         * Renders the booking cards on the page
+         * (UNCHANGED from previous UI update)
+         */
+        function renderBookings(bookings) {
+            bookingsList.innerHTML = ''; // Clear existing list
+            
+            if (bookings.length === 0) {
+                bookingsList.innerHTML = '<p class="text-gray-600 text-lg col-span-full text-center p-8">No bookings found.</p>';
+                return;
+            }
+
+            bookings.forEach((booking, index) => {
+                const isCompleted = booking.bookingProgress === 'completed';
+
+                const card = document.createElement('div');
+                // Added .booking-card class for animation
+                card.className = `booking-card bg-white rounded-xl shadow-lg overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-xl hover:scale-[1.03] ${isCompleted ? 'opacity-60 grayscale' : ''}`;
+                card.setAttribute('data-booking-id', booking.id);
+
+                const imageUrl = booking.service?.images[0]?.url || 'https://placehold.co/600x400/e2e8f0/94a3b8?text=No+Image';
+                
+                const bookingDate = new Date(booking.date).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric'
+                });
+
+                const statusBadge = getStatusBadge(booking.bookingProgress);
+
+                // New vertical card layout
+                card.innerHTML = `
+                    <!-- Image -->
+                    <img src="${imageUrl}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/94a3b8?text=No+Image';" alt="${booking.service?.name || 'Service'}" class="w-full h-48 object-cover">
+                    
+                    <!-- Content -->
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold text-gray-900 truncate" title="${booking.service?.name || 'Service'}">
+                                ${booking.service?.name || 'Unknown Service'}
+                            </h3>
+                            <!-- Added status-badge class for easier selection -->
+                            <div class="status-badge ml-2 flex-shrink-0">${statusBadge}</div>
+                        </div>
+                        <p class="text-lg text-gray-800 font-medium">${booking.name}</p>
+                        <p class="text-gray-600">${booking.phonenumber}</p>
+                        
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                             <p class="text-gray-600 text-sm">
+                                <span class="font-medium text-gray-800">Date:</span> ${bookingDate}
+                            </p>
+                            <p class="text-gray-600 text-sm">
+                                <span class="font-medium text-gray-800">Time:</span> ${booking.time}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => openModal(booking.id));
+                bookingsList.appendChild(card);
+
+                // --- ANIMATION ---
+                // Stagger the card fade-in animation
+                setTimeout(() => {
+                    card.classList.add('booking-card-visible');
+                }, index * 80); // 80ms delay per card
+            });
+        }
+
+        /**
+         * Opens the modal with details for a specific booking
+         * (UNCHANGED from previous UI update)
+         */
+        function openModal(bookingId) {
+            const booking = allBookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            // Populate modal fields
+            modalServiceName.textContent = booking.service?.name || 'Booking Details';
+            modalName.textContent = booking.name;
+            modalEmail.textContent = booking.useremail;
+            modalPhone.textContent = booking.phonenumber;
+            modalAddress.textContent = booking.address;
+            modalService.textContent = booking.service?.name || 'Unknown Service';
+            modalDatetime.textContent = `${new Date(booking.date).toLocaleDateString()} at ${booking.time}`;
+            modalStatus.innerHTML = getStatusBadge(booking.bookingProgress);
+            modalDetails.textContent = booking.details || 'No details provided.';
+
+            modalCompleteBtn.setAttribute('data-booking-id', booking.id);
+            const isCompleted = booking.bookingProgress === 'completed';
+
+            if (isCompleted) {
+                modalCompleteBtn.textContent = 'Completed';
+                modalCompleteBtn.disabled = true;
+                modalCompleteBtn.classList.add('bg-gray-500');
+                modalCompleteBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            } else {
+                modalCompleteBtn.textContent = 'Mark as Completed';
+                modalCompleteBtn.disabled = false;
+                modalCompleteBtn.classList.remove('bg-gray-500');
+                modalCompleteBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            }
+
+            // Show modal using the new animation class
+            modal.classList.add('is-open');
+        }
+
+        /**
+         * Closes the modal
+         * (UNCHANGED from previous UI update)
+         */
+        function closeModal() {
+            modal.classList.remove('is-open');
+        }
+
+        /**
+         * Handles the click on "Mark as Completed"
+         * (UNCHANGED from previous UI update)
+         */
+        async function handleMarkAsCompleted(event) {
+            const button = event.target;
+            const bookingId = button.getAttribute('data-booking-id');
+            
+            button.disabled = true;
+            button.textContent = 'Saving...';
+            errorMessage.classList.add('hidden'); // Hide errors on new action
+
+            try {
+                // Step 1: Mark in local storage
+                markBookingAsCompletedInLocalStorage(bookingId);
+                
+                // Step 2: Update local data model
+                const updatedBooking = allBookings.find(b => b.id === bookingId);
+                if (updatedBooking) {
+                    updatedBooking.bookingProgress = 'completed';
+                }
+                
+                // Step 3: Find the card in the DOM and update it directly
+                const card = bookingsList.querySelector(`[data-booking-id="${bookingId}"]`);
+                if (card) {
+                    card.classList.add('opacity-60', 'grayscale');
+                    const badge = card.querySelector('.status-badge');
+                    if (badge) {
+                        badge.innerHTML = getStatusBadge('completed');
+                    }
+                }
+                
+                closeModal();
+
+            } catch (err) {
+                console.error("Local status save failed:", err);
+                button.disabled = false;
+                button.textContent = 'Mark as Completed';
+                showError("Could not save status locally.");
+            }
+        }
+
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        // 6. HELPER FUNCTIONS
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+
+        function showLoading() {
+            loadingIndicator.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            bookingsList.classList.add('hidden');
+        }
+
+        function hideLoading() {
+            loadingIndicator.classList.add('hidden');
+            bookingsList.classList.remove('hidden');
+        }
+
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+
+        /**
+         * Returns a Tailwind CSS badge based on booking status
+         * (UNCHANGED from previous UI update)
+         */
+        function getStatusBadge(status) {
+            let classes = "text-xs font-bold py-1 px-3 rounded-full uppercase tracking-wide";
+            let displayStatus = status || 'Pending';
+            displayStatus = displayStatus.charAt(0).toUpperCase() + displayStatus.slice(1);
+
+            switch (status) { 
+                case 'completed':
+                    classes += " bg-green-500 text-white"; 
+                    break;
+                case 'booked':
+                    classes += " bg-indigo-100 text-indigo-800";
+                    break;
+                case 'contacted':
+                    classes += " bg-yellow-100 text-yellow-800";
+                    break;
+                case 'cancelled':
+                     classes += " bg-red-100 text-red-800";
+                     break;
+                default:
+                    classes += " bg-gray-100 text-gray-800";
+            }
+            return `<span class="${classes}">${displayStatus}</span>`;
+        }
+
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+        // 7. INITIALIZATION
+        // --- --- --- --- --- --- --- --- --- --- --- ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchAndRenderBookings();
+
+            // Modal close events
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalCloseBtnFooter.addEventListener('click', closeModal);
+            modalBackdrop.addEventListener('click', closeModal);
+            
+            modalCompleteBtn.addEventListener('click', handleMarkAsCompleted);
+
+            // New Refresh Button
+            refreshBtn.addEventListener('click', fetchAndRenderBookings);
+        });
+
+    </script>
+
+</body>
+</html>
